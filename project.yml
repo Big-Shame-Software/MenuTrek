@@ -1,0 +1,56 @@
+# MenuTrek: the app (bss-release setup). The engine is MenuTrekKit, a local package in this repo (MenuTrekKit/).
+name: MenuTrek
+options:
+  bundleIdPrefix: io.github.big-shame-software
+  deploymentTarget:
+    macOS: "27.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    CLANG_ENABLE_CODE_COVERAGE: NO
+    SWIFT_VERSION: "5.9"
+    ENABLE_HARDENED_RUNTIME: YES
+packages:
+  MenuTrekKit:
+    path: MenuTrekKit
+  Gadgets:                       # vendored (Packages/Gadgets, GADGETS-VERSION): Report an Issue link, BSSFeedback
+    path: Packages/Gadgets
+targets:
+  MenuTrek:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      - path: Help
+        type: folder
+        buildPhase: resources
+      - path: Resources/brand/mark.png
+        buildPhase: resources
+      # Icon Composer document (light, dark, tinted), drawn by scripts/make-icon.swift (D-0004).
+      - path: Art/MenuTrek.icon
+    dependencies:
+      - package: MenuTrekKit
+        product: MenuTrekKit
+      - package: Gadgets
+        product: BSSFeedback
+    info:
+      path: Info.plist
+      properties:
+        CFBundleName: MenuTrek
+        CFBundleDisplayName: MenuTrek
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        CFBundleIconName: MenuTrek
+        LSMinimumSystemVersion: "27.0"
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHumanReadableCopyright: "N©! Big Shame Software 2026. No rights reserved."
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.big-shame-software.MenuTrek
+        PRODUCT_NAME: MenuTrek
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: MenuTrek
