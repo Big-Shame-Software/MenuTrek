@@ -1,7 +1,7 @@
 ---
 title: MenuTrek User Guide
-verified_version: 0.1.0
-verified_commit: v0.1.0
+verified_version: 0.2.0
+verified_commit: v0.2.0
 macos: "27"
 status: reviewed
 ---
@@ -10,7 +10,7 @@ status: reviewed
 
 MenuTrek puts a search box over the app you are using. Type part of a menu command's name, press Return, and the command runs.
 
-*Written for MenuTrek 0.1.0 on macOS 27.*
+*Written for MenuTrek 0.2.0 on macOS 27.*
 
 ## Before you start
 

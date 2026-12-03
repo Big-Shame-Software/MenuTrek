@@ -2,12 +2,19 @@
 
 All notable changes to MenuTrek are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and MenuTrek uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-03
+
+Menus turned out to be full of items with the same name. This version tells them apart instead of refusing them.
 
 ### Changed
 - Menu items with the same name in one menu are told apart: by their shortcut, by the item above them ("after “Selection”"), or by position ("2 of 2"). The difference is shown under the title, can be searched for, and is used to find the right item again before it runs. MenuTrek refuses when the same-named items have changed since the menu was read, and tells identical ones apart by position only within 2 minutes of the read.
 - History counts same-named items separately. Other commands keep the history they had.
 - `menutrek-probe --check-twins` looks every same-named item up again, the way MenuTrek does before running one, and reports whether each lands where it was. It presses nothing.
+
+### Known issues
+- The "after …" and "N of M" notes under same-named items have been checked in the engine and from Terminal, not yet looked at in the palette itself.
+- Two items identical in every way (two Safari History pages or two windows with the same title) are told apart only by position. If they swap places within 2 minutes of MenuTrek reading the menu, with nothing else changing, MenuTrek runs the one now in that position.
+- Everything listed under 0.1.0 below still applies, apart from same-named items: VoiceOver and the other accessibility features are untested, and the full manual check list hasn't been run.
 
 ## [0.1.0] - 2026-12-03
 
