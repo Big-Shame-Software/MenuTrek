@@ -142,8 +142,8 @@ struct CommandRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(command.title)
                     .lineLimit(1)
-                if !command.path.isEmpty {
-                    Text(command.pathText)
+                if !command.detailText.isEmpty {
+                    Text(command.detailText)
                         .font(.caption)
                         .lineLimit(1)
                         .foregroundStyle(selected ? AnyShapeStyle(.primary.opacity(0.8)) : AnyShapeStyle(.secondary))
@@ -178,6 +178,7 @@ struct CommandRow: View {
     private var accessibilityText: String {
         var parts = [command.title]
         if !command.path.isEmpty { parts.append("in \(command.pathText)") }
+        if let hint = command.hint { parts.append(hint) }
         if !command.shortcut.isEmpty { parts.append(command.shortcut) }
         if checked { parts.append("checked") }
         if unavailable { parts.append("unavailable") }

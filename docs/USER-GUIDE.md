@@ -99,6 +99,14 @@ You can also click a row to run it, click anywhere outside the palette to close 
 
 When nothing is typed, the commands you use most are listed first (see History), then the rest in menu order.
 
+### Items with the same name
+
+Menus often hold two items with the same name. MenuTrek shows what tells them apart:
+
+- **A different shortcut.** Option-key alternates, such as Finder's **Go ▸ Enclosing Folder** (⌘↑ and ⌥⌘↑), already differ by the shortcut on the right.
+- **The item above them.** Repeated groups, such as Xcode's two **Writing Direction ▸ Default** items, show "after “Paragraph”" or "after “Selection”" after the menu path. You can type that word too: `default selection` finds the second.
+- **Their position.** Identical neighbours, such as two copies of a page title in Safari's **History**, show "1 of 2", "2 of 2" and so on.
+
 ## Running a command
 
 Press **Return** on the highlighted row, or click a row.
@@ -106,7 +114,7 @@ Press **Return** on the highlighted row, or click a row.
 First the palette closes, so the app's own window has the keyboard again. Then MenuTrek checks the item against the app's live menu:
 
 - If the item is still there with the same name, MenuTrek runs it.
-- If it was renamed or removed, MenuTrek looks it up again by its exact menu path. It runs it only if exactly one item has that path. It never picks the closest name.
+- If it was renamed or removed, MenuTrek looks it up again by its exact menu path. If several items share that name, it tells them apart by shortcut, by the item above them, or by position, and only when the menu still looks the way it did. It never picks the closest name.
 - If the item is dimmed now, MenuTrek doesn't run it and says so. This is decided after the palette closes, so a row that looked available can still turn out not to be, and the other way round.
 - It presses the item once and never retries. An app that opens a dialog may not reply at once. MenuTrek treats that as run and does not press again.
 
@@ -296,7 +304,7 @@ Still stuck: report an issue with the app's name and version.
 | *App* has quit. | The app closed after the palette opened | Open the app again and reopen the palette |
 | “*Command*” isn't available right now. | The menu item is dimmed | Make the command available in the app (for example, select something), then try again |
 | “*Menu ▸ Item*” is no longer in the menu. | The item was renamed or removed, and no item has that exact path | Close and reopen the palette to read the menu again |
-| More than one menu item is called “*Menu ▸ Item*”, so MenuTrek didn't guess. | Two items share one path | Run the command from the app's own menu |
+| The items called “*Menu ▸ Item*” changed since MenuTrek read the menu, so it didn't guess. Open the palette and try again. | The same-named items in that menu changed (one appeared or went, a shortcut changed), or the palette was open for more than 2 minutes before you chose one of two identical items | Open the palette again: MenuTrek reads the menu when the palette closes, so the next try has a fresh list |
 | “*Command*” didn't run (Accessibility error *number*). | The app refused the press | Try again. If it repeats, report an issue with the app's name, version and the error number |
 
 ### The command ran the wrong thing, or did nothing
@@ -328,7 +336,7 @@ Try this: wait for the list. After that, MenuTrek keeps the app's menus read in 
 - **Long menus.** Some apps list hundreds of dynamic items, and Safari's History menu is about 1,100. Reading Safari's menus can take about 2 seconds, which you only wait for when MenuTrek hasn't read Safari yet. Reading stops at 8,000 items, 12 levels or 4 seconds, with no message.
 - **Result limit.** At most 200 matching commands are shown at once.
 - **Apple menu.** Left out unless **Include the Apple menu** is on.
-- **Identical names.** Two items with the same name in one menu can't be found again if the menu changes, so MenuTrek refuses to run them rather than guess.
+- **Identical names.** When the menu changes so that MenuTrek can't be sure which of two same-named items you chose (more or fewer of them, a different shortcut or a different item above), it refuses rather than guess. Two items that are identical in every way (two pages with the same title in Safari's History, two windows with the same name) are told apart only by position, and only within 2 minutes of the menu being read. If the entries behind them swapped places inside that time without anything else changing, MenuTrek would run the one now in that position.
 - **MenuTrek's own windows** can't be searched. The palette asks you to switch apps.
 - **Submenu items** are not rows themselves. Only commands are.
 - **No scripts and no per-app shortcut rules.**

@@ -14,7 +14,7 @@ Source: bss-release SKILL.md §A
 No personal names, paths, real data or private notes. Sample data only (the Debug-only demo menus are made up).
 Source: bss-release SKILL.md §B.2
 
-## [task] rel-backlog: Backlog is clear for release {status: open, area: Release, tags: release, opened: 2026-12-03}
+## [task] rel-backlog: Backlog is clear for release {status: done, area: Release, tags: release, opened: 2026-12-03, closed: 2026-12-03}
 No open blocker or major bug; every UNVERIFIED item verified, failed, or open with a reason; no untracked or stale code markers; .statusque and .ledger are not in the repo.
 Source: StatusQué docs/BACKLOG-FORMAT.md
 
@@ -42,19 +42,19 @@ Source: bss-release SKILL.md §B.6
 Source only, requirements, what it doesn't do yet, how to help (issues only), credits and AI disclosure, versioning line, N©! footer. No invented facts; no [TODO: confirm] left.
 Source: bss-release SKILL.md §B.7
 
-## [task] rel-commit: One bot commit in UTC {status: open, area: Release, tags: release, opened: 2026-12-03}
+## [task] rel-commit: One bot commit in UTC {status: done, area: Release, tags: release, opened: 2026-12-03, closed: 2026-12-03}
 TZ=UTC git commit. Lightweight tag v0.1.0 only.
 Source: bss-release SKILL.md §B.8
 
-## [task] rel-gate: bss-check.sh --push is clean {status: open, area: Release, tags: release, opened: 2026-12-03}
+## [task] rel-gate: bss-check.sh --push is clean {status: done, area: Release, tags: release, opened: 2026-12-03, closed: 2026-12-03}
 The identity gate passes with no findings (source, settings, git, built app).
 Source: bss-release SKILL.md §B.9
 
-## [task] rel-push: Owner approved the push; gh user is big-shame-bot {status: open, area: Release, tags: release, opened: 2026-12-03}
+## [task] rel-push: Owner approved the push; gh user is big-shame-bot {status: done, area: Release, tags: release, opened: 2026-12-03, closed: 2026-12-03}
 Public action: ask first.
 Source: bss-release SKILL.md §B.10
 
-## [task] rel-org: Org profile updated if the app list changed {status: open, area: Release, tags: release, opened: 2026-12-03}
+## [task] rel-org: Org profile updated if the app list changed {status: done, area: Release, tags: release, opened: 2026-12-03, closed: 2026-12-03}
 BigShame/org-profile, gated too.
 Source: bss-release SKILL.md §B.11
 
@@ -82,8 +82,8 @@ Source: planning proposal
 Safari's History menu is about 1,100 items and most of its 1.7 s read. A setting to skip History and Bookmarks-type menus, or a per-menu item cap.
 Source: probe runs, 2026-12-03
 
-## [idea] duplicate-titles: Tell identical items apart {status: open, area: menus, opened: 2026-12-03}
-BBEdit's File ▸ New has two "(with selection)" items. They look the same in the palette and can't be re-found by path after the menu changes (D-0006).
+## [idea] duplicate-titles: Tell identical items apart {status: done, area: menus, opened: 2026-12-03, closed: 2026-12-03}
+Done (D-0016): shortcut, anchor and position; shown under the title; refused when the group changes.
 Source: probe runs, 2026-12-03
 
 ## [task] signing-permission: Accessibility permission is lost on every rebuild {status: done, area: build, opened: 2026-12-03, closed: 2026-12-03}

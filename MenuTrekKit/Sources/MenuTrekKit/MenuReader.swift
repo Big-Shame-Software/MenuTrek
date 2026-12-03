@@ -60,14 +60,23 @@ public enum MenuReader {
         }
 
         var walk = Walk(options: options, started: started)
-        let tops = AX.elements(AX.copy(bar, AX.children).0)
-        for (index, top) in tops.enumerated() {
-            if index == 0 && !options.includeAppleMenu { continue }        // the Apple menu always comes first
+        // Twin information for top-level menus is worked out over every titled menu bar item, the Apple menu
+        // included, exactly as CommandRunner.resolve counts them when finding an item again.
+        var tops: [(title: String, menu: AXUIElement?, index: Int)] = []
+        for (index, top) in AX.elements(AX.copy(bar, AX.children).0).enumerated() {
+            let (vals, _) = AX.copyMany(top, [AX.role, AX.title, AX.description, AX.children])
+            let role = AX.string(vals[0])
+            guard role == AX.menuBarItemRole || role == AX.menuItemRole else { continue }
+            let title = MenuReader.itemTitle(vals[1], vals[2])
+            guard !title.isEmpty else { continue }
+            tops.append((title, AX.submenu(of: AX.elements(vals[3])), index))
+        }
+        let topSteps = Twins.steps(for: tops.map { ($0.title, "") })
+        for (top, step) in zip(tops, topSteps) {
             guard !walk.stopped, !walk.cancelled else { break }
-            let (vals, _) = AX.copyMany(top, [AX.title, AX.children])
-            guard let title = AX.string(vals[0]), !title.isEmpty,
-                  let menu = AX.submenu(of: AX.elements(vals[1])) else { continue }
-            walk.menu(menu, path: [title], depth: 1)
+            if top.index == 0 && !options.includeAppleMenu { continue }    // the Apple menu always comes first
+            guard let menu = top.menu else { continue }
+            walk.menu(menu, route: [step], depth: 1)
         }
         if walk.cancelled { throw MenuReadError.cancelled }
         return MenuSnapshot(pid: pid, appName: appName, commands: walk.commands, elements: walk.elements,
@@ -87,33 +96,49 @@ public enum MenuReader {
         var stopped = false
         var cancelled = false
 
-        mutating func menu(_ list: AXUIElement, path: [String], depth: Int) {
+        mutating func menu(_ list: AXUIElement, route: [Step], depth: Int) {
             guard depth <= options.maxDepth else { stopped = true; return }
+            // First every item's attributes, so twins can be told apart; then the submenus and commands.
+            var rows: [(item: AXUIElement, values: [CFTypeRef?], title: String, shortcut: String)] = []
             for item in AX.elements(AX.copy(list, AX.children).0) {
                 if options.cancel?.isCancelled == true {
                     cancelled = true
                     return
                 }
-                if commands.count >= options.maxItems || Date().timeIntervalSince(started) > options.timeBudget {
+                if Date().timeIntervalSince(started) > options.timeBudget {
+                    // Out of time partway through this menu: list none of it, rather than mark twins as unique.
                     stopped = true
                     return
                 }
                 let (v, _) = AX.copyMany(item, AX.itemAttributes)
                 guard AX.string(v[0]) == AX.menuItemRole else { continue }
-                let title = (AX.string(v[1]).flatMap { $0.isEmpty ? nil : $0 } ?? AX.string(v[2]) ?? "")
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let title = itemTitle(v[1], v[2])
                 guard !title.isEmpty else { continue }                       // separators and blank rows
-                if let sub = AX.submenu(of: AX.elements(v[8])) {
-                    menu(sub, path: path + [title], depth: depth + 1)
+                let shortcut = ShortcutText.display(char: AX.string(v[4]), glyph: AX.int(v[5]), modifiers: AX.int(v[6]) ?? 0)
+                rows.append((item, v, title, shortcut))
+            }
+            let steps = Twins.steps(for: rows.map { ($0.title, $0.shortcut) })
+            for (row, step) in zip(rows, steps) {
+                if commands.count >= options.maxItems {
+                    stopped = true
+                    return
+                }
+                if let sub = AX.submenu(of: AX.elements(row.values[8])) {
+                    menu(sub, route: route + [step], depth: depth + 1)
                     if stopped || cancelled { return }
                     continue
                 }
-                let shortcut = ShortcutText.display(char: AX.string(v[4]), glyph: AX.int(v[5]), modifiers: AX.int(v[6]) ?? 0)
-                let mark = AX.string(v[7]) ?? ""
-                commands.append(MenuCommand(id: commands.count, title: title, path: path, shortcut: shortcut,
-                                            isEnabled: AX.bool(v[3]) ?? true, isChecked: !mark.isEmpty))
-                elements.append(ElementRef(item))
+                let mark = AX.string(row.values[7]) ?? ""
+                commands.append(MenuCommand(id: commands.count, route: route + [step],
+                                            isEnabled: AX.bool(row.values[3]) ?? true, isChecked: !mark.isEmpty))
+                elements.append(ElementRef(row.item))
             }
         }
+    }
+
+    /// An item's title: AXTitle, or AXDescription for an untitled item, trimmed.
+    static func itemTitle(_ title: CFTypeRef?, _ description: CFTypeRef?) -> String {
+        (AX.string(title).flatMap { $0.isEmpty ? nil : $0 } ?? AX.string(description) ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

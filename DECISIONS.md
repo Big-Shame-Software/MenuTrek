@@ -64,7 +64,7 @@ Made by: lead (Claude Opus 5.5)
 
 ## D-0006 — Never run a stale or guessed command, never press twice
 Date: 2026-12-03
-Status: Implemented
+Status: Implemented; identity extended for same-named items by D-0016
 Approval: Agent-selected, not user-approved
 Made by: lead (Claude Opus 5.5)
 
@@ -181,3 +181,15 @@ Made by: user; recorded by lead (Claude Opus 5.5)
 **Alternatives:** ⌃⌥⇧⌘P (D-0011).
 **Consequences:** While ⌥Space is the shortcut, it no longer types a non-breaking space in any app, and an app that uses ⌥Space itself loses it. The docs say so. Anyone upgrading keeps whatever shortcut they saved.
 **Verified:** ShortcutRule tests (⌥Space, ⇧⌥Space, ⌥↩ and ⌥↓ accepted; ⌥E refused with the new message); the owner's saved shortcut reads back as ⌃⌥⇧⌘P (2026-12-03). ⌥Space as a live default is not yet tried.
+
+## D-0016 — Tell same-named menu items apart by shortcut, anchor and position
+Date: 2026-12-03
+Status: Implemented
+Approval: Agent-selected, not user-approved (owner asked for the identical-names problem to be solved)
+Made by: lead (Claude Opus 5.5)
+
+**Decision:** Each step of a command's route records its title, shortcut, how many siblings share the title, its position among siblings that share title and shortcut, the size of that group, and its anchor: the nearest item above whose title appears only once in the menu. A command whose title is unique keeps the plain path-and-title identity. Finding an item again: the same-named siblings must look as they did when read (as many with that title, and as many with that title and shortcut), else MenuTrek refuses ("changed"). Then a unique title is enough; among twins a unique shortcut decides; identical twins are chosen by position only when the chosen one has the same anchor as when read and the read is less than 2 minutes old. A twin is never run through the element remembered from the read, only after this lookup. A menu cut short by the time budget lists none of its items, so twins are never recorded as unique. The palette shows "after “Anchor”" when the anchor tells a twin apart, else "N of M", and the anchor's words are searchable.
+**Why:** Duplicates are common, not rare: 4 in Finder, 6 in Xcode, about 165 in Safari (mostly History), measured 2026-12-03. Under D-0006 they shared one identity and one usage count, and couldn't be found again after the menu changed.
+**Alternatives:** Refuse all twins (D-0006 as was); pick by position always (could run the wrong one after a change); add the anchor or position to every command's identity (would reset everyone's usage history).
+**Consequences:** Twins get separate usage history; non-twins keep theirs. Accepted risk: two items identical in every way (Safari History pages or windows with the same title) whose targets swap places within 2 minutes of the read, with no change in count, shortcut or anchor, would run the one now in that position. Refusing them outright was the alternative; the owner asked for twins to work. Some apps hand out a new element object on every request (Safari), so identity can't be checked by element equality; the probe's check compares positions.
+**Verified:** An independent review (Sonnet) found that a twin left alone after its sibling vanished was accepted by title, plus four lesser issues; all fixed and covered by hand-written tests. 64 engine tests, including Finder-, Xcode- and BBEdit-shaped twin cases and refusal when a group grows or its anchor changes. Live, read-only (`menutrek-probe --check-twins`, 2026-12-03): every twin found again at its recorded position in Finder (8), Xcode (12), Safari (524) and Claude (2). A full check of every Safari item found one non-twin (File ▸ Print…) at a different position once, while Safari was under load from the check itself; not reproduced.

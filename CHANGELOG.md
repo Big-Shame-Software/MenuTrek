@@ -2,6 +2,13 @@
 
 All notable changes to MenuTrek are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and MenuTrek uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Menu items with the same name in one menu are told apart: by their shortcut, by the item above them ("after “Selection”"), or by position ("2 of 2"). The difference is shown under the title, can be searched for, and is used to find the right item again before it runs. MenuTrek refuses when the same-named items have changed since the menu was read, and tells identical ones apart by position only within 2 minutes of the read.
+- History counts same-named items separately. Other commands keep the history they had.
+- `menutrek-probe --check-twins` looks every same-named item up again, the way MenuTrek does before running one, and reports whether each lands where it was. It presses nothing.
+
 ## [0.1.0] - 2026-12-03
 
 The first version, source only. The known issues are listed so you don't have to find them yourself.

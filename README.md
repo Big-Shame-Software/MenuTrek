@@ -28,7 +28,7 @@ Every app keeps its commands a few menus deep, and nobody remembers more than a 
 - It uses only the public Accessibility interface, so it lists only what an app shares in its menu bar. It doesn't list contextual (right-click) menus, toolbar buttons, commands inside web pages, or the menus of apps that draw their own.
 - Some apps have very long menus. Safari's History menu holds about 1,100 items, and reading Safari's menus can take about 2 seconds. You only wait for that when MenuTrek hasn't read Safari yet.
 - The Apple menu is left out unless you turn on **Include the Apple menu** in Settings.
-- Two items with identical names in one menu can't be found again if the menu changes, so MenuTrek refuses to run them rather than guess.
+- Menus often hold two items with the same name: an Option-key alternate, a repeated group, or two pages with the same title in Safari's History. MenuTrek tells them apart by shortcut, by the item above them, or by position, and shows the difference under the title. If the menu changes so that it can't be sure which one you chose, it refuses rather than guess.
 - Its own windows can't be searched. If MenuTrek is in front, the palette asks you to switch apps.
 - It has no scripts and no per-app shortcut rules.
 - The default shortcut, ⌥Space, stops ⌥Space typing a non-breaking space in every app while MenuTrek runs. Choose another shortcut in Settings if you use that character, or if another app uses ⌥Space.

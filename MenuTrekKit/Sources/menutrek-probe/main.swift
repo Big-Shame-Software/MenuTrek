@@ -3,9 +3,10 @@ import MenuTrekKit
 
 // menutrek-probe: prints one running app's menu commands the way MenuTrek reads them.
 //
-//   menutrek-probe <bundle id | app name | pid> [--apple] [--query <text>] [--press "<Menu ▸ Item>"]
+//   menutrek-probe <bundle id | app name | pid> [--apple] [--query <text>] [--press "<Menu ▸ Item>"] [--check-twins]
 //
-// It only reads, unless --press is given; then it presses that one item once, after the same checks MenuTrek makes.
+// --check-twins looks every item that has a same-named sibling up again by its route and reports whether that finds the
+// same item (it presses nothing). It only reads, unless --press is given; then it presses that one item once, after the same checks MenuTrek makes.
 // Menu titles can include document names and recent files: look before pasting the output anywhere.
 
 func fail(_ message: String) -> Never {
@@ -15,18 +16,22 @@ func fail(_ message: String) -> Never {
 
 var args = Array(CommandLine.arguments.dropFirst())
 guard let target = args.first, !target.hasPrefix("--") else {
-    fail("usage: menutrek-probe <bundle id | app name | pid> [--apple] [--query <text>] [--press \"<Menu ▸ Item>\"]")
+    fail("usage: menutrek-probe <bundle id | app name | pid> [--apple] [--query <text>] [--press \"<Menu ▸ Item>\"] [--check-twins]")
 }
 args.removeFirst()
 var options = ReadOptions()
 var query: String?
 var press: String?
+var checkTwins = false
+var checkAll = false
 while let a = args.first {
     args.removeFirst()
     switch a {
     case "--apple": options.includeAppleMenu = true
     case "--query": query = args.isEmpty ? nil : args.removeFirst()
     case "--press": press = args.isEmpty ? nil : args.removeFirst()
+    case "--check-twins": checkTwins = true
+    case "--check-all": checkTwins = true; checkAll = true      // the same check for every item, as a control
     default: fail("unknown option \(a)")
     }
 }
@@ -52,7 +57,20 @@ print("# version \(version ?? "?"), \(snapshot.commands.count) commands in \(Int
 let list = query.map { Matcher.rank(snapshot.commands, query: $0, limit: 30) } ?? snapshot.commands
 for c in list {
     let flags = (c.isEnabled ? " " : "x") + (c.isChecked ? "✓" : " ")
-    print("\(flags) \(c.fullPath)\(c.shortcut.isEmpty ? "" : "   \(c.shortcut)")")
+    print("\(flags) \(c.fullPath)\(c.shortcut.isEmpty ? "" : "   \(c.shortcut)")\(c.hint.map { "   [\($0)]" } ?? "")")
+}
+
+if checkTwins {
+    var same = 0, other = 0, refused: [String] = []
+    for c in snapshot.commands where checkAll || c.route.contains(where: { $0.sameTitle > 1 }) {
+        switch CommandRunner.refind(c, in: snapshot) {
+        case .success(true): same += 1
+        case .success(false): other += 1; refused.append("WRONG ITEM: \(c.fullPath) \(c.shortcut) \(c.hint ?? "")")
+        case .failure(let p): refused.append("refused: \(c.fullPath) \(c.hint ?? "") — \(p.message)")
+        }
+    }
+    print("# twins: \(same) found again correctly, \(other) found the wrong item, \(refused.count - other) refused")
+    refused.prefix(12).forEach { print("#   \($0)") }
 }
 
 if let press {

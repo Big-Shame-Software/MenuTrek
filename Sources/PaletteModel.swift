@@ -226,6 +226,7 @@ final class PaletteModel: ObservableObject {
     private func announce(_ c: MenuCommand) {
         var text = c.title
         if !c.path.isEmpty { text += ", in \(c.pathText)" }
+        if let hint = c.hint { text += ", \(hint)" }
         if statesKnown && !c.isEnabled { text += ", unavailable" }
         if statesKnown && c.isChecked { text += ", checked" }
         announce(text: text)
