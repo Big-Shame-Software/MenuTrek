@@ -98,6 +98,8 @@ MenuTrek uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Change
 
 Please open an issue on this repository. The most useful report is an app where MenuTrek lists the wrong commands, misses some, or runs the wrong one: tell us the app and its version, your macOS version, what you typed and what you expected. **Report an Issue…** in the menu bar item's menu starts one with the versions filled in. We don't take pull requests, so an issue is the way in.
 
+Giving money is optional and unlocks nothing. If you'd like to anyway, the Bitcoin address is under **Support** on the [Big Shame Software profile](https://github.com/Big-Shame-Software).
+
 ## Credits and thanks
 
 - No third-party code or dependencies. MenuTrek uses Apple's Accessibility, AppKit, SwiftUI and CryptoKit frameworks, and a small set of Big Shame Software helper code in `Packages/Gadgets`.
